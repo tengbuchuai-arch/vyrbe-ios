@@ -137,11 +137,11 @@ private struct QuickTile: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
-        .onTapGesture { action?() }
+        .modifier(TapIfNeeded(action: action))
     }
 }
 
-private struct SectionHeader: View {
+private struct TapIfNeeded: ViewModifier {     let action: (() -> Void)?     func body(content: Content) -> some View {         if let action {             content.onTapGesture { action() }         } else {             content         }     } }  private struct SectionHeader: View {
     let title: String
     var subtitle: String? = nil
     var body: some View {
