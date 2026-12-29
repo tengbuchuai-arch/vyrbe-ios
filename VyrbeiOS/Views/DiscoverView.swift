@@ -141,7 +141,18 @@ private struct QuickTile: View {
     }
 }
 
-private struct TapIfNeeded: ViewModifier {     let action: (() -> Void)?     func body(content: Content) -> some View {         if let action {             content.onTapGesture { action() }         } else {             content         }     } }  private struct SectionHeader: View {
+private struct TapIfNeeded: ViewModifier {
+    let action: (() -> Void)?
+    func body(content: Content) -> some View {
+        if let action {
+            content.onTapGesture { action() }
+        } else {
+            content
+        }
+    }
+}
+
+private struct SectionHeader: View {
     let title: String
     var subtitle: String? = nil
     var body: some View {
