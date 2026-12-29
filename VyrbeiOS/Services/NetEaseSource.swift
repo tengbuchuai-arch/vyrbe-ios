@@ -8,14 +8,14 @@ struct NetEaseSource: MusicSource {
 
     func searchSongs(_ keyword: String) async throws -> [Song] {
         let q = NetworkClient.query(["s": keyword, "type": 1, "offset": 0, "limit": 40])
-        guard let url = URL(string: "\(base)/api/search/get/web?\(q)") else { return [] }
+        guard let url = URL(string: "\(base)/api/cloudsearch/pc?\(q)") else { return [] }
         let json = try await NetworkClient.json(url)
         guard let songs = json["result"] as? [String: Any],
               let list = songs["songs"] as? [[String: Any]] else { return [] }
         return list.compactMap { item in
             guard let sid = item["id"] else { return nil }
-            let artists = item["artists"] as? [[String: Any]]
-            let album = item["album"] as? [String: Any]
+            let artists = (item["ar"] ?? item["artists"]) as? [[String: Any]]
+            let album = (item["al"] ?? item["album"]) as? [String: Any]
             return Song(
                 id: "netease_\(sid)",
                 title: item["name"] as? String ?? "未知歌曲",
@@ -24,14 +24,14 @@ struct NetEaseSource: MusicSource {
                 coverURL: album?["picUrl"] as? String,
                 source: .netease,
                 sourceSongID: "\(sid)",
-                duration: (item["duration"] as? Double ?? 0) / 1000
+                duration: ((item["dt"] ?? item["duration"]) as? Double ?? 0) / 1000
             )
         }
     }
 
     func searchPlaylists(_ keyword: String) async throws -> [Playlist] {
         let q = NetworkClient.query(["s": keyword, "type": 1000, "offset": 0, "limit": 30])
-        guard let url = URL(string: "\(base)/api/search/get/web?\(q)") else { return [] }
+        guard let url = URL(string: "\(base)/api/cloudsearch/pc?\(q)") else { return [] }
         let json = try await NetworkClient.json(url)
         guard let result = json["result"] as? [String: Any],
               let list = result["playlists"] as? [[String: Any]] else { return [] }
